@@ -24,13 +24,24 @@ def read_sheet(sheet_id, credentials_file='credentials.json'):
     data = sheet.get_all_values()
     return data
 
-def find_next_row(sheet, start_row=19):
-    """Find the next available row starting from start_row (1-based)."""
+def find_next_row_and_id(sheet, start_row=1):
+    """Find the next available row where A has number and B-D are empty."""
     data = sheet.get_all_values()
     for i in range(start_row - 1, len(data)):  # 0-based
-        if not data[i] or not data[i][0].strip():  # Empty row (check first column)
-            return i + 1  # 1-based
-    return len(data) + 1  # After last row
+        row = data[i]
+        if len(row) > 0 and row[0].strip().isdigit():  # A has number
+            if len(row) < 4 or (not row[1].strip() and not row[2].strip() and not row[3].strip()):  # B,C,D empty
+                next_id = int(row[0])  # Use the number in A
+                return i + 1, next_id  # 1-based row
+    # Fallback
+    max_id = 0
+    for row in data:
+        if row and row[0].strip().isdigit():
+            try:
+                max_id = max(max_id, int(row[0]))
+            except ValueError:
+                pass
+    return len(data) + 1, max_id + 1
 
 def update_row(sheet, row_num, data):
     """Update a specific row with data."""
@@ -46,11 +57,11 @@ if __name__ == "__main__":
     import json
     with open('config.json', 'r') as f:
         config = json.load(f)
-    
+
     # Example data
     data = [['Time', 'Coin', 'Side', 'Px', 'Sz', 'Hash']]
     append_to_sheet(config['google_sheets']['sheet_id'], data, config['google_sheets']['credentials_file'])
-    
+
     # Read and print
     sheet_data = read_sheet(config['google_sheets']['sheet_id'], config['google_sheets']['credentials_file'])
     print("Sheet data:")

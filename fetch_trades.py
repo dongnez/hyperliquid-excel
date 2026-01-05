@@ -20,6 +20,6 @@ def fetch_recent_orders(account_address, api_url=constants.MAINNET_API_URL):
 if __name__ == "__main__":
     with open('config.json', 'r') as f:
         config = json.load(f)
-    
+
     fills = fetch_recent_fills(config['hyperliquid']['account_address'], config['hyperliquid']['api_url'])
     print(json.dumps(fills, indent=2))
